@@ -1,4 +1,4 @@
-# Herm3s - Burp Unicode Lab
+# Herm3s
 
 Herm3s is a Unicode security testing extension for Burp Suite, built with the Montoya API. It adds a `Unicode` tab to the Repeater request editor, where selected characters can be transformed into Unicode confusables, case variants, combining sequences, Overlong UTF-8, truncation/overflow payloads, and alternative byte encodings.
 
@@ -24,7 +24,7 @@ All operations affect only the current selection. Character-level operations req
 
 ### Install a built JAR
 
-1. Obtain `burp-unicode-lab-1.3.1.jar`.
+1. Obtain `Herm3s-1.3.2.jar`.
 2. Open Burp Suite and go to `Extensions` -> `Installed` -> `Add`.
 3. Set `Extension type` to `Java`.
 4. Select the extension JAR and finish loading it.
@@ -52,7 +52,7 @@ Linux/macOS:
 The resulting extension is written to:
 
 ```text
-build/libs/burp-unicode-lab-1.3.1.jar
+build/libs/Herm3s-1.3.2.jar
 ```
 
 ## Usage
