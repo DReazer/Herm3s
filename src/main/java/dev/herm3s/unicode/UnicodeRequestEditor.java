@@ -58,16 +58,16 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
         editor.setEditable(editable);
 
         root = new JPanel(new BorderLayout());
-        status = new JLabel("选择请求中的字符，然后在下方应用 Unicode 变换。", SwingConstants.LEADING);
+        status = new JLabel("Select request characters, then apply a Unicode transformation below.", SwingConstants.LEADING);
         details = new JLabel(" ", SwingConstants.LEADING);
 
         JTabbedPane operations = new JTabbedPane();
-        operations.addTab("混淆字符", confusablesPanel());
-        operations.addTab("大小写", casingPanel());
-        operations.addTab("组合附加符", diacriticsPanel());
+        operations.addTab("Confusables", confusablesPanel());
+        operations.addTab("Case", casingPanel());
+        operations.addTab("Combining Marks", diacriticsPanel());
         operations.addTab("Overlong", overlongPanel());
         operations.addTab("Truncation", truncationPanel());
-        operations.addTab("字节编码", byteEncodingPanel());
+        operations.addTab("Byte Encoding", byteEncodingPanel());
 
         JPanel controls = new JPanel(new BorderLayout(8, 6));
         controls.setBorder(BorderFactory.createEmptyBorder(4, 6, 6, 6));
@@ -96,8 +96,8 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
         transformed = false;
         editor.setContents(byteArray(original));
         status.setText(editable
-                ? "选择请求中的字符，然后在下方应用 Unicode 变换。"
-                : "当前消息编辑器为只读模式。Unicode 变换已禁用。");
+                ? "Select request characters, then apply a Unicode transformation below."
+                : "This message editor is read-only. Unicode transformations are disabled.");
         details.setText(" ");
     }
 
@@ -128,43 +128,43 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
 
     private JPanel confusablesPanel() {
         JPanel panel = buttonGrid(4);
-        add(panel, "ASCII → 全角", "Windows best-fit / NFKC 常折回 ASCII", UnicodeTransform::toFullwidth);
-        add(panel, "同形异码字符", "替换为希腊、西里尔或罗马数字同形字", UnicodeTransform::toConfusables);
-        add(panel, "域名 → Punycode", "对选中的域名标签执行 IDNA ASCII 转换", UnicodeTransform::toPunycode);
-        add(panel, "Punycode → Unicode", "将 xn-- 标签还原为 Unicode", UnicodeTransform::fromPunycode);
-        return wrap(panel, "用于测试视觉相同但码点不同、IDNA 与 Windows best-fit 转换链。变换是确定性的，便于复现请求。");
+        add(panel, "ASCII -> Fullwidth", "Windows best-fit and NFKC commonly fold these characters back to ASCII", UnicodeTransform::toFullwidth);
+        add(panel, "Lookalike characters", "Replace characters with Greek, Cyrillic, or Roman numeral lookalikes", UnicodeTransform::toConfusables);
+        add(panel, "Domain -> Punycode", "Apply IDNA ASCII conversion to the selected domain label", UnicodeTransform::toPunycode);
+        add(panel, "Punycode -> Unicode", "Convert an xn-- label back to Unicode", UnicodeTransform::fromPunycode);
+        return wrap(panel, "Test visually similar strings with different code points, IDNA conversion, and Windows best-fit conversion chains. Transformations are deterministic for reproducible requests.");
     }
 
     private JPanel casingPanel() {
         JPanel panel = buttonGrid(5);
-        add(panel, "大写", "Locale.ROOT Unicode 大写映射", UnicodeTransform::upper);
-        add(panel, "小写", "Locale.ROOT Unicode 小写映射", UnicodeTransform::lower);
-        add(panel, "标题大小写", "按单词切换标题大小写", UnicodeTransform::title);
-        add(panel, "反转大小写", "逐码点翻转大小写", UnicodeTransform::swapCase);
-        add(panel, "近似 Case Fold", "大写→小写→NFKC，用于比较无大小写逻辑", UnicodeTransform::caseFoldApproximation);
-        return wrap(panel, "用于测试 Unicode 大小写映射长度变化、数据库 case-insensitive collation 与应用层比较差异。");
+        add(panel, "Uppercase", "Locale-independent Unicode uppercase mapping", UnicodeTransform::upper);
+        add(panel, "Lowercase", "Locale-independent Unicode lowercase mapping", UnicodeTransform::lower);
+        add(panel, "Title Case", "Apply title case on word boundaries", UnicodeTransform::title);
+        add(panel, "Swap Case", "Invert the case of each Unicode code point", UnicodeTransform::swapCase);
+        add(panel, "Approx. Case Fold", "Uppercase, lowercase, then NFKC for case-insensitive comparison testing", UnicodeTransform::caseFoldApproximation);
+        return wrap(panel, "Test Unicode case-mapping length changes and differences between database case-insensitive collations and application-level comparisons.");
     }
 
     private JPanel diacriticsPanel() {
         JPanel panel = buttonGrid(6);
-        add(panel, "+ 急音 U+0301", "在每个码点后添加 Combining Acute Accent", data -> UnicodeTransform.addCombiningMark(data, 0x0301));
-        add(panel, "+ 波浪 U+0303", "在每个码点后添加 Combining Tilde", data -> UnicodeTransform.addCombiningMark(data, 0x0303));
-        add(panel, "+ 长音 U+0304", "在每个码点后添加 Combining Macron", data -> UnicodeTransform.addCombiningMark(data, 0x0304));
-        add(panel, "+ 删除线 U+0336", "在每个码点后添加 Combining Long Stroke Overlay", data -> UnicodeTransform.addCombiningMark(data, 0x0336));
-        add(panel, "+ 包围圈 U+20DD", "在每个码点后添加 Combining Enclosing Circle", data -> UnicodeTransform.addCombiningMark(data, 0x20dd));
-        add(panel, "移除附加符", "NFD 后移除三类 combining mark", UnicodeTransform::stripCombiningMarks);
-        return wrap(panel, "组合附加符可能在排序规则中被忽略，也会让显示相同的字符串拥有不同字节序列。");
+        add(panel, "+ Acute U+0301", "Append a Combining Acute Accent after each code point", data -> UnicodeTransform.addCombiningMark(data, 0x0301));
+        add(panel, "+ Tilde U+0303", "Append a Combining Tilde after each code point", data -> UnicodeTransform.addCombiningMark(data, 0x0303));
+        add(panel, "+ Macron U+0304", "Append a Combining Macron after each code point", data -> UnicodeTransform.addCombiningMark(data, 0x0304));
+        add(panel, "+ Strike U+0336", "Append a Combining Long Stroke Overlay after each code point", data -> UnicodeTransform.addCombiningMark(data, 0x0336));
+        add(panel, "+ Circle U+20DD", "Append a Combining Enclosing Circle after each code point", data -> UnicodeTransform.addCombiningMark(data, 0x20dd));
+        add(panel, "Remove Marks", "Apply NFD, then remove all three combining-mark categories", UnicodeTransform::stripCombiningMarks);
+        return wrap(panel, "Combining marks may be ignored by collations and can give visually identical strings different byte sequences.");
     }
 
     private JPanel overlongPanel() {
         JPanel panel = buttonGrid(6);
-        add(panel, "2 字节 Overlong (raw)", "生成非法但历史解码器可能接受的 overlong UTF-8", data -> UnicodeTransform.overlongRaw(data, 2));
-        add(panel, "3 字节 Overlong (raw)", "生成三字节 overlong UTF-8", data -> UnicodeTransform.overlongRaw(data, 3));
-        add(panel, "4 字节 Overlong (raw)", "生成四字节 overlong UTF-8", data -> UnicodeTransform.overlongRaw(data, 4));
-        add(panel, "2 字节 Overlong (%XX)", "生成演讲示例风格的 %C0%AF", data -> UnicodeTransform.overlongPercent(data, 2));
-        add(panel, "3 字节 Overlong (%XX)", "百分号编码的三字节 overlong", data -> UnicodeTransform.overlongPercent(data, 3));
-        add(panel, "4 字节 Overlong (%XX)", "百分号编码的四字节 overlong", data -> UnicodeTransform.overlongPercent(data, 4));
-        return wrap(panel, "专门构造 2/3/4 字节 Overlong UTF-8。raw 形式直接写入非法字节，%XX 形式适合 URL、参数和多次解码链测试。");
+        add(panel, "2-byte Overlong (raw)", "Generate invalid Overlong UTF-8 that legacy decoders may accept", data -> UnicodeTransform.overlongRaw(data, 2));
+        add(panel, "3-byte Overlong (raw)", "Generate a three-byte Overlong UTF-8 sequence", data -> UnicodeTransform.overlongRaw(data, 3));
+        add(panel, "4-byte Overlong (raw)", "Generate a four-byte Overlong UTF-8 sequence", data -> UnicodeTransform.overlongRaw(data, 4));
+        add(panel, "2-byte Overlong (%XX)", "Generate a percent-encoded sequence such as %C0%AF", data -> UnicodeTransform.overlongPercent(data, 2));
+        add(panel, "3-byte Overlong (%XX)", "Generate a percent-encoded three-byte Overlong sequence", data -> UnicodeTransform.overlongPercent(data, 3));
+        add(panel, "4-byte Overlong (%XX)", "Generate a percent-encoded four-byte Overlong sequence", data -> UnicodeTransform.overlongPercent(data, 4));
+        return wrap(panel, "Generate 2/3/4-byte Overlong UTF-8. Raw mode writes invalid bytes directly; %XX mode is useful for URLs, parameters, and multi-stage decoding chains.");
     }
 
     private JPanel truncationPanel() {
@@ -172,31 +172,31 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
         JPanel eightBit = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 4));
-        eightBit.setBorder(BorderFactory.createTitledBorder("8-bit 截断载荷"));
+        eightBit.setBorder(BorderFactory.createTitledBorder("8-bit Truncation Payload"));
         JComboBox<String> eightBitOffset = new JComboBox<>(new String[] {"+0100", "+0200", "+FF00"});
-        eightBitOffset.setToolTipText("选择要添加的十六进制码点偏移量");
+        eightBitOffset.setToolTipText("Select the hexadecimal code-point offset to add");
         eightBitOffset.setEnabled(editable);
-        JButton generateEightBit = new JButton("生成载荷");
-        generateEightBit.setToolTipText("提升选中字符的码点，同时保持低 8 位不变");
+        JButton generateEightBit = new JButton("Generate Payload");
+        generateEightBit.setToolTipText("Raise the selected code points while preserving their low 8 bits");
         generateEightBit.setEnabled(editable);
         generateEightBit.addActionListener(event -> {
             int[] pages = {0x01, 0x02, 0xff};
             int page = pages[eightBitOffset.getSelectedIndex()];
             String offset = (String) eightBitOffset.getSelectedItem();
-            apply("8-bit 截断载荷 " + offset,
+            apply("8-bit truncation payload " + offset,
                     data -> UnicodeTransform.liftFor8BitTruncation(data, page));
         });
-        eightBit.add(new JLabel("偏移量"));
+        eightBit.add(new JLabel("Offset"));
         eightBit.add(eightBitOffset);
         eightBit.add(generateEightBit);
 
         JPanel sixteenBit = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 4));
-        sixteenBit.setBorder(BorderFactory.createTitledBorder("16-bit Overflow 载荷"));
+        sixteenBit.setBorder(BorderFactory.createTitledBorder("16-bit Overflow Payload"));
         JComboBox<String> sixteenBitOffset = new JComboBox<>(new String[] {"+10000", "+100000"});
-        sixteenBitOffset.setToolTipText("选择要添加的十六进制 Unicode 平面偏移量");
+        sixteenBitOffset.setToolTipText("Select the hexadecimal Unicode plane offset to add");
         sixteenBitOffset.setEnabled(editable);
-        JButton generateSixteenBit = new JButton("生成载荷");
-        generateSixteenBit.setToolTipText("提升选中字符的码点，同时保持低 16 位不变");
+        JButton generateSixteenBit = new JButton("Generate Payload");
+        generateSixteenBit.setToolTipText("Raise the selected code points while preserving their low 16 bits");
         generateSixteenBit.setEnabled(editable);
         generateSixteenBit.addActionListener(event -> {
             int[] planes = {0x01, 0x10};
@@ -205,28 +205,28 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
             apply("16-bit Overflow " + offset,
                     data -> UnicodeTransform.liftFor16BitOverflow(data, plane));
         });
-        sixteenBit.add(new JLabel("偏移量"));
+        sixteenBit.add(new JLabel("Offset"));
         sixteenBit.add(sixteenBitOffset);
         sixteenBit.add(generateSixteenBit);
 
         JPanel validation = buttonGrid(2);
-        validation.setBorder(BorderFactory.createTitledBorder("本地验证"));
-        add(validation, "验证 8-bit 截断", "仅保留每个 Unicode 码点的低 8 位", UnicodeTransform::truncateLowByte);
-        add(validation, "验证 16-bit 截断", "仅保留每个 Unicode 码点的低 16 位", UnicodeTransform::truncateLow16ToUtf8);
+        validation.setBorder(BorderFactory.createTitledBorder("Local Verification"));
+        add(validation, "Verify 8-bit Truncation", "Keep only the low 8 bits of each Unicode code point", UnicodeTransform::truncateLowByte);
+        add(validation, "Verify 16-bit Truncation", "Keep only the low 16 bits of each Unicode code point", UnicodeTransform::truncateLow16ToUtf8);
 
         panel.add(eightBit);
         panel.add(sixteenBit);
         panel.add(validation);
-        return wrap(panel, "先选择偏移量并生成载荷；如需确认回落结果，再选中生成后的字符并使用对应的本地验证按钮。偏移量均为十六进制。");
+        return wrap(panel, "Select a hexadecimal offset and generate a payload. To confirm the fallback result, select the generated characters and use the matching local verification button.");
     }
 
     private JPanel byteEncodingPanel() {
         JPanel panel = buttonGrid(4);
-        add(panel, "UTF-8 百分号编码", "将选区每个原始字节写成 %XX", UnicodeTransform::percentEncodeUtf8);
-        add(panel, "UTF-16 LE 原始字节", "把有效 UTF-8 选区重新编码为 UTF-16LE", UnicodeTransform::utf16Le);
-        add(panel, "UTF-16 BE 原始字节", "把有效 UTF-8 选区重新编码为 UTF-16BE", UnicodeTransform::utf16Be);
-        add(panel, "插入 NUL", "在每个原始字节后插入 0x00", UnicodeTransform::insertNulls);
-        return wrap(panel, "与 Overlong、Truncation 无关的原始字节编码操作集中在这里。这些操作可能产生非文本或非法 UTF-8 字节。");
+        add(panel, "UTF-8 Percent Encode", "Write each selected raw byte as %XX", UnicodeTransform::percentEncodeUtf8);
+        add(panel, "UTF-16LE Raw Bytes", "Re-encode a valid UTF-8 selection as UTF-16LE", UnicodeTransform::utf16Le);
+        add(panel, "UTF-16BE Raw Bytes", "Re-encode a valid UTF-8 selection as UTF-16BE", UnicodeTransform::utf16Be);
+        add(panel, "Insert NUL", "Append a 0x00 byte after every selected raw byte", UnicodeTransform::insertNulls);
+        return wrap(panel, "Raw-byte encoding operations unrelated to Overlong and Truncation are grouped here. These operations may produce non-text or invalid UTF-8 bytes.");
     }
 
     private JPanel buildStatusPanel() {
@@ -234,13 +234,13 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEADING, 4, 0));
-        JButton inspect = new JButton("检查选区码点");
+        JButton inspect = new JButton("Inspect Code Points");
         inspect.addActionListener(event -> inspectSelection());
         inspect.setEnabled(editable);
-        JButton undoButton = new JButton("撤销变换");
+        JButton undoButton = new JButton("Undo Transformation");
         undoButton.addActionListener(event -> undo());
         undoButton.setEnabled(editable);
-        JButton reset = new JButton("恢复原请求");
+        JButton reset = new JButton("Reset Request");
         reset.addActionListener(event -> reset());
         reset.setEnabled(editable);
         actions.add(inspect);
@@ -270,7 +270,7 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
             int start = range.startIndexInclusive();
             int end = range.endIndexExclusive();
             if (start < 0 || end <= start || end > current.length) {
-                fail("选区无效，请重新选择完整字符。");
+                fail("The selection is invalid. Select complete characters and try again.");
                 return;
             }
             byte[] selected = Arrays.copyOfRange(current, start, end);
@@ -281,43 +281,45 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
                 editor.setContents(byteArray(updated));
                 editor.setCaretPosition(Math.min(start + replacement.length, updated.length));
                 transformed = true;
-                status.setText(name + "：" + selected.length + " 字节 → " + replacement.length + " 字节；切换 Pretty/Hex 即可查看同步结果。");
+                status.setText(name + ": " + selected.length + " bytes -> " + replacement.length
+                        + " bytes. Switch to Pretty or Hex to inspect the synchronized result.");
                 showDescription(replacement);
             } catch (RuntimeException error) {
                 fail(error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
             }
-        }, () -> fail("请先在上方请求中选择至少一个字符或字节。"));
+        }, () -> fail("Select at least one character or byte in the request above."));
     }
 
     private void inspectSelection() {
         editor.selection().ifPresentOrElse(selection -> {
             try {
                 byte[] selected = selection.contents().getBytes();
-                status.setText("选区长度：" + selected.length + " 字节");
+                status.setText("Selection length: " + selected.length + " bytes");
                 showDescription(selected);
             } catch (RuntimeException error) {
                 fail(error.getMessage());
             }
-        }, () -> fail("请先在上方请求中选择至少一个字符或字节。"));
+        }, () -> fail("Select at least one character or byte in the request above."));
     }
 
     private void showDescription(byte[] data) {
         try {
-            details.setText("码点：" + UnicodeTransform.describe(data));
+            details.setText("Code points: " + UnicodeTransform.describe(data));
         } catch (IllegalArgumentException invalidUtf8) {
-            details.setText("原始字节：" + hex(data, 48) + "（非规范 UTF-8，这是预期的攻击测试输入）");
+            details.setText("Raw bytes: " + hex(data, 48)
+                    + " (non-canonical UTF-8; expected for this security test input)");
         }
     }
 
     private void undo() {
         if (undo.isEmpty()) {
-            fail("没有可撤销的 Unicode 变换。手工键入内容由 Burp 编辑器自身处理。");
+            fail("There is no Unicode transformation to undo. Burp handles manually typed content.");
             return;
         }
         byte[] previous = undo.removeLast();
         editor.setContents(byteArray(previous));
         transformed = !Arrays.equals(previous, original);
-        status.setText("已撤销上一次 Unicode 变换。");
+        status.setText("Undid the previous Unicode transformation.");
         details.setText(" ");
     }
 
@@ -326,7 +328,7 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
         editor.setContents(byteArray(original));
         editor.setCaretPosition(0);
         transformed = false;
-        status.setText("已恢复本次载入时的原始请求。");
+        status.setText("Restored the request as it was originally loaded.");
         details.setText(" ");
     }
 
@@ -336,7 +338,7 @@ final class UnicodeRequestEditor implements ExtensionProvidedHttpRequestEditor {
     }
 
     private void fail(String message) {
-        status.setText("无法应用：" + message);
+        status.setText("Unable to apply transformation: " + message);
     }
 
     private static JPanel buttonGrid(int expected) {

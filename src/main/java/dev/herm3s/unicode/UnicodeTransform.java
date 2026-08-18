@@ -121,7 +121,7 @@ public final class UnicodeTransform {
      */
     public static byte[] liftFor8BitTruncation(byte[] input, int page) {
         if (page < 1 || page > 0x10ff) {
-            throw new IllegalArgumentException("8-bit 截断页必须在 0x01 到 0x10FF 之间。");
+            throw new IllegalArgumentException("The 8-bit truncation page must be between 0x01 and 0x10FF.");
         }
         return liftForTruncation(input, 0xff, page << 8, "8-bit");
     }
@@ -132,7 +132,7 @@ public final class UnicodeTransform {
      */
     public static byte[] liftFor16BitOverflow(byte[] input, int plane) {
         if (plane < 1 || plane > 0x10) {
-            throw new IllegalArgumentException("Unicode plane 必须在 1 到 16 之间。");
+            throw new IllegalArgumentException("The Unicode plane must be between 1 and 16.");
         }
         return liftForTruncation(input, 0xffff, plane << 16, "16-bit");
     }
@@ -144,7 +144,7 @@ public final class UnicodeTransform {
         text.codePoints().forEach(cp -> {
             int truncated = cp & 0xffff;
             if (truncated >= 0xd800 && truncated <= 0xdfff) {
-                throw new IllegalArgumentException("16-bit 截断结果落入代理项范围，无法作为独立 Unicode 字符编码。");
+                throw new IllegalArgumentException("The 16-bit truncation result is a surrogate and cannot be encoded as a standalone Unicode character.");
             }
             result.appendCodePoint(truncated);
         });
@@ -207,15 +207,15 @@ public final class UnicodeTransform {
         StringBuilder result = new StringBuilder(text.length() * 2);
         text.codePoints().forEach(cp -> {
             if (cp > sourceMask) {
-                throw new IllegalArgumentException(mode + " overflow 载荷要求选区中的原始码点不超过 U+"
-                        + String.format(Locale.ROOT, "%04X", sourceMask) + "。");
+                throw new IllegalArgumentException(mode + " overflow payloads require source code points at or below U+"
+                        + String.format(Locale.ROOT, "%04X", sourceMask) + ".");
             }
             int lifted = cp + increment;
             if (lifted > Character.MAX_CODE_POINT) {
-                throw new IllegalArgumentException("生成的码点超过 U+10FFFF；请选择更低的 overflow 页。");
+                throw new IllegalArgumentException("The generated code point exceeds U+10FFFF. Select a lower overflow page.");
             }
             if (lifted >= 0xd800 && lifted <= 0xdfff) {
-                throw new IllegalArgumentException("生成的码点落入 UTF-16 代理项范围；请选择其他 overflow 页。");
+                throw new IllegalArgumentException("The generated code point is a UTF-16 surrogate. Select a different overflow page.");
             }
             result.appendCodePoint(lifted);
         });
@@ -230,7 +230,7 @@ public final class UnicodeTransform {
                     .decode(ByteBuffer.wrap(input));
             return decoded.toString();
         } catch (CharacterCodingException error) {
-            throw new IllegalArgumentException("选区不是有效 UTF-8；请使用原始字节类变换，或重新选择完整字符。", error);
+            throw new IllegalArgumentException("The selection is not valid UTF-8. Use a raw-byte transformation or select complete characters.", error);
         }
     }
 
