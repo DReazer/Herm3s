@@ -1,0 +1,38 @@
+plugins {
+    id 'java'
+}
+
+group = 'dev.herm3s'
+version = '1.3.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'net.portswigger.burp.extensions:montoya-api:2026.4'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    archiveBaseName = 'burp-unicode-lab'
+    manifest {
+        attributes('Implementation-Title': 'Burp Unicode Lab',
+                   'Implementation-Version': project.version)
+    }
+}
